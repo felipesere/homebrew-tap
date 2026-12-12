@@ -26,7 +26,12 @@ jobs:
             for file in Formula/*.rb; do
               if [ -f "$file" ]; then
                 name=$(basename "$file" .rb)
-                version=$(grep -m1 'version "' "$file" | sed 's/.*version "\([^"]*\)".*/\1/')
+                # Prefer the version embedded in the release URL (.../download/v1.2.3/...),
+                # falling back to an explicit `version "..."` line for older formulae.
+                version=$(sed -n -E 's#.*url ".*/download/v?([^/"]+)/.*#\1#p' "$file" | grep -v '#{' | head -n1)
+                if [ -z "$version" ]; then
+                  version=$(grep -m1 'version "' "$file" | sed 's/.*version "\([^"]*\)".*/\1/')
+                fi
                 homepage=$(grep -m1 'homepage "' "$file" | sed 's/.*homepage "\([^"]*\)".*/\1/')
 
                 if [ -n "$version" ] && [ -n "$homepage" ]; then
