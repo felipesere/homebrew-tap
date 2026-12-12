@@ -28,6 +28,6 @@ class Nutag < Formula
   end
 
   test do
-    assert_match version.to_s, shell_output("#{bin}/nutag --version 2>&1", 2)
+    assert_match version.to_s, shell_output("#{bin}/nutag --version 2>&1", 0)
   end
 end
